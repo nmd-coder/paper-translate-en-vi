@@ -1,6 +1,6 @@
 # VietScholar
 
-Skill cho AI agent dịch bài báo khoa học và tài liệu PDF từ tiếng Anh sang tiếng Việt. Trong Codex, gọi `$translate-paper-en-vi` từ workspace đang mở, rồi đính kèm PDF hoặc cung cấp đường dẫn đến file.
+Skill cho AI agent dịch bài báo khoa học và tài liệu PDF từ tiếng Anh sang tiếng Việt. Dùng cùng một `SKILL.md` với Codex, Claude Code, Gemini CLI và Antigravity.
 
 VietScholar phát triển từ Luka-Loop. Luka-Loop gốc hướng dẫn mở bộ công cụ như một workspace dịch riêng và đã có các skill theo dự án. VietScholar đóng gói quy trình thành một skill cài độc lập, tự tạo thư mục tạm cho từng lượt dịch trong workspace hiện tại và bổ sung chế độ sửa văn bản trực tiếp trên PDF gốc.
 
@@ -8,34 +8,46 @@ Chế độ giữ bố cục thay văn bản ngay trên các trang PDF gốc. Ag
 
 ## Cài đặt trên Windows
 
-Cần PowerShell và [uv](https://docs.astral.sh/uv/getting-started/installation/) trên `PATH`. Ở chế độ giữ bố cục, lần chạy đầu có thể tải Python hoặc PyMuPDF qua uv. Nội dung PDF được đọc và xử lý tại máy bởi script. Phần dịch dùng agent trong phiên Codex.
+Cần PowerShell và `uv` trên `PATH`. Ở chế độ giữ bố cục, lần chạy đầu có thể tải Python hoặc PyMuPDF. Script dàn trang chạy tại máy. Bản dịch do agent trong phiên của bạn thực hiện. [Cài uv](https://docs.astral.sh/uv/getting-started/installation/)
 
-Chạy tại thư mục gốc của repo:
+Mở PowerShell tại thư mục gốc của repo và chọn lệnh cho agent bạn dùng.
+
+| Agent | Lệnh cài | Thư mục skill cá nhân |
+|---|---|---|
+| Codex | `.\Install.ps1` | `~/.agents/skills/` |
+| Claude Code | `.\Install.ps1 -Agent ClaudeCode` | `~/.claude/skills/` |
+| Gemini CLI | `.\Install.ps1 -Agent GeminiCLI` | `~/.gemini/skills/` |
+| Antigravity | `.\Install.ps1 -Agent Antigravity` | `~/.gemini/config/skills/` |
+
+Tùy chọn `-Workspace <đường-dẫn-dự-án>` cài skill riêng cho một dự án. Trình cài dùng `.claude/skills` cho Claude Code, `.gemini/skills` cho Gemini CLI và `.agents/skills` cho Codex hoặc Antigravity. Dùng `-SkillsDirectory <thư-mục>` để chỉ đích tùy chỉnh, kể cả với agent khác hỗ trợ chuẩn Agent Skills. Nếu đã có skill cùng tên, trình cài báo vị trí và dừng.
+
+Thêm `-IncludePortableTools` vào lệnh đã chọn để cài công cụ cho chế độ dựng HTML, PDF scan và trích xuất hình. Ví dụ với Antigravity:
 
 ```powershell
-.\Install.ps1
-```
-
-Script cài skill vào `%USERPROFILE%\.agents\skills\translate-paper-en-vi`. Nếu đã có skill cùng tên, trình cài báo đường dẫn hiện có và dừng. Để thử riêng trong một dự án, chỉ định thư mục `.agents\skills` của dự án bằng `-SkillsDirectory`.
-
-Để cài thêm công cụ Windows cho chế độ dựng HTML, PDF scan và trích xuất hình của Luka-Loop gốc:
-
-```powershell
-.\Install.ps1 -IncludePortableTools
+.\Install.ps1 -Agent Antigravity -IncludePortableTools
 ```
 
 Tùy chọn này tải gói Windows x64 v1.1.94 từ GitHub và kiểm tra SHA-256. Có thể dùng gói chính thức đã tải bằng `-IncludePortableTools -ArchivePath <đường-dẫn-zip>`. Nếu đã cài skill, gọi `scripts\Install-PortableTools.ps1` trong thư mục skill để bổ sung công cụ. Chế độ dựng HTML có thể dùng Edge hoặc Chrome để xuất PDF.
 
-## Dùng trong Codex
+Tài liệu về vị trí cài đặt và cách agent nạp skill. [Codex](https://developers.openai.com/codex/skills/) · [Claude Code](https://code.claude.com/docs/en/skills) · [Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md) · [Antigravity](https://antigravity.google/docs/skills/)
 
-Mở phiên Codex mới rồi gửi yêu cầu cùng file PDF:
+## Dịch bài báo
+
+Mở phiên mới trong agent, cung cấp đường dẫn PDF hoặc tệp đính kèm và gửi yêu cầu.
 
 ```text
-$translate-paper-en-vi Dịch bài báo này sang tiếng Việt. Giữ khổ trang, bố cục,
-hình ảnh, bảng biểu và công thức. Việt hóa nhãn và kiểm tra bản xuất.
+Dùng skill translate-paper-en-vi để dịch bài báo này sang tiếng Việt.
+Giữ khổ trang, bố cục, hình ảnh, bảng biểu và công thức.
+Việt hóa nhãn và kiểm tra bản xuất.
 ```
 
+Codex có thể gọi trực tiếp bằng `$translate-paper-en-vi`. Claude Code dùng `/translate-paper-en-vi`. Trong Gemini CLI, dùng `/skills list` để kiểm tra và `/skills reload` sau khi cài. Trong Antigravity, xem skill đã nạp trong **Customizations**.
+
 Bạn cũng có thể yêu cầu bản đọc một cột, hoặc chỉ dịch một mục cụ thể. Khi giữ bố cục gốc, PDF có lớp chữ là đầu vào phù hợp nhất. Chế độ dựng lại HTML cho PDF scan có thể thay đổi cách chia trang. Bản HTML của chế độ giữ bố cục hiển thị ảnh từng trang và dùng offline.
+
+### Claude hoặc Gemini trên web và các ứng dụng chat
+
+Nếu giao diện hỗ trợ đọc tệp nhưng thiếu quyền chạy script trên máy, dùng prompt dành cho chat để dịch theo đề mục, giữ trích dẫn, số liệu, công thức và bảng ở dạng văn bản. Xuất PDF đúng bố cục cần agent có khả năng chạy bộ dàn trang. [Prompt dịch cho ứng dụng chat](skills/translate-paper-en-vi/references/chat-translation.md)
 
 ## Kiểm thử
 
