@@ -1,0 +1,12 @@
+__pycache__/
+.ruff_cache/
+.venv/
+work/
+outputs/
+.env
+.env.*
+*.pdf
+*.zip
+/skills/luka-loop/tools/extract_assets/
+/skills/luka-loop/tools/.setup-*
+/skills/luka-loop/scripts/vendor/
