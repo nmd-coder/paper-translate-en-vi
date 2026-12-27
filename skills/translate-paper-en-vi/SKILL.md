@@ -1,13 +1,13 @@
 ---
-name: luka-loop
-description: Dịch bài báo và tài liệu PDF tiếng Anh sang tiếng Việt với Luka-Loop. Translate English PDFs into Vietnamese HTML and PDF, optionally preserving the original layout.
+name: translate-paper-en-vi
+description: Dịch bài báo khoa học và tài liệu PDF từ tiếng Anh sang tiếng Việt. Translate English research papers into Vietnamese PDF and HTML, with an option to preserve page geometry, figures, tables, and equations.
 license: MIT
 metadata:
   upstream: "https://github.com/kiencang/Luka-Loop"
   version: "1.1.94-codex.3"
 ---
 
-# Luka-Loop for Codex
+# VietScholar
 
 Requires Windows with PowerShell. The native layout route runs locally via uv, Python and PyMuPDF. The HTML reconstruction route requires the official Windows x64 portable toolkit and uses Edge or Chrome for PDF export.
 

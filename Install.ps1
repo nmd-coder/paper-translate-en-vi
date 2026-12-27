@@ -9,21 +9,23 @@ $ErrorActionPreference = 'Stop'
 if ($ArchivePath -and -not $IncludePortableTools) {
     throw 'Use -IncludePortableTools when providing -ArchivePath.'
 }
-$source = Join-Path $PSScriptRoot 'skills\luka-loop'
+$skillName = 'translate-paper-en-vi'
+$source = Join-Path $PSScriptRoot "skills\$skillName"
 $targetRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($SkillsDirectory)
-$target = Join-Path $targetRoot 'luka-loop'
+$target = Join-Path $targetRoot $skillName
 $existingPaths = @($target)
 if (-not $PSBoundParameters.ContainsKey('SkillsDirectory')) {
     $codexRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
-    $existingPaths += Join-Path $codexRoot 'skills\luka-loop'
+    $existingPaths += Join-Path $codexRoot "skills\$skillName"
 }
 foreach ($path in $existingPaths) {
     if (Test-Path -LiteralPath $path) {
-        throw "Luka-Loop already exists at $path"
+        throw "VietScholar already exists at $path"
     }
 }
 [IO.Directory]::CreateDirectory($targetRoot) | Out-Null
-$stage = Join-Path $targetRoot ('.luka-loop-install-' + [Guid]::NewGuid().ToString('N'))
+$stagePrefix = ".$skillName-install-"
+$stage = Join-Path $targetRoot ($stagePrefix + [Guid]::NewGuid().ToString('N'))
 $entrypoint = Join-Path $stage 'SKILL.md'
 try {
     Copy-Item -LiteralPath $source -Destination $stage -Recurse
@@ -34,11 +36,11 @@ try {
         & (Join-Path $stage 'scripts\Install-PortableTools.ps1') -ArchivePath $ArchivePath
     }
     [IO.Directory]::Move($stage, $target)
-    Write-Output "Installed Luka-Loop at $target"
+    Write-Output "Installed VietScholar at $target"
 } finally {
     if (Test-Path -LiteralPath $stage) {
         $resolved = (Resolve-Path -LiteralPath $stage).ProviderPath
-        if ($resolved -eq $stage -and $resolved.StartsWith($targetRoot.TrimEnd('\') + '\.luka-loop-install-', [StringComparison]::OrdinalIgnoreCase)) {
+        if ($resolved -eq $stage -and $resolved.StartsWith((Join-Path $targetRoot $stagePrefix), [StringComparison]::OrdinalIgnoreCase)) {
             Remove-Item -LiteralPath $resolved -Recurse -Force
         }
     }

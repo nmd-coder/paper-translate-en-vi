@@ -15,7 +15,8 @@ from pathlib import Path
 import pymupdf as pdf
 
 RENDERER = (
-    Path(__file__).resolve().parents[1] / "skills/luka-loop/scripts/native_pdf.py"
+    Path(__file__).resolve().parents[1]
+    / "skills/translate-paper-en-vi/scripts/native_pdf.py"
 )
 
 

@@ -7,6 +7,6 @@ outputs/
 .env.*
 *.pdf
 *.zip
-/skills/luka-loop/tools/extract_assets/
-/skills/luka-loop/tools/.setup-*
-/skills/luka-loop/scripts/vendor/
+/skills/translate-paper-en-vi/tools/extract_assets/
+/skills/translate-paper-en-vi/tools/.setup-*
+/skills/translate-paper-en-vi/scripts/vendor/
