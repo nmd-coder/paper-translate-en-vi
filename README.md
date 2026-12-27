@@ -2,9 +2,16 @@
 
 Skill cho AI agent dịch bài báo khoa học và tài liệu PDF từ tiếng Anh sang tiếng Việt. Dùng cùng một `SKILL.md` với Codex, Claude Code, Gemini CLI và Antigravity.
 
-VietScholar phát triển từ Luka-Loop. Luka-Loop gốc hướng dẫn mở bộ công cụ như một workspace dịch riêng và đã có các skill theo dự án. VietScholar đóng gói quy trình thành một skill cài độc lập, tự tạo thư mục tạm cho từng lượt dịch trong workspace hiện tại và bổ sung chế độ sửa văn bản trực tiếp trên PDF gốc.
+## Kế thừa từ Luka-Loop
 
-Chế độ giữ bố cục thay văn bản ngay trên các trang PDF gốc. Agent dịch nội dung theo từng vùng, sau đó trình dàn trang dùng tọa độ đã duyệt để xuất PDF có thể chọn chữ và bản xem trước HTML offline. Hình và công thức được bảo vệ theo vùng. Nhãn tiếng Việt cho hình có thể đặt gần chú thích, còn nhãn bảng có thể dịch trong chính ô gốc.
+VietScholar phát triển từ Luka-Loop của `kiencang`, dựa trên bản phát hành `v1.1.94`. Luka-Loop đã có các skill theo dự án cho quy trình làm việc trong một workspace dịch riêng. VietScholar kế thừa hướng dẫn dịch học thuật, bản đọc một cột, quy trình dựng lại bố cục qua HTML và bộ công cụ Windows để trích xuất hình, xử lý PDF scan và đóng gói đầu ra. [Repo gốc](https://github.com/kiencang/Luka-Loop) · [Bản phát hành v1.1.94](https://github.com/kiencang/Luka-Loop/releases/tag/v1.1.94)
+
+## Cải tiến trong VietScholar
+
+- **Cài độc lập.** Một skill dùng chung cho nhiều agent, gọi từ workspace đang mở. Mỗi lượt dịch có thư mục tạm riêng.
+- **Dàn chữ trực tiếp trên PDF gốc.** Với PDF có lớp chữ, agent dịch theo từng vùng và bộ dàn trang đặt tiếng Việt trong khung gốc. Cách này giữ khổ trang, bố cục cột và vị trí của hình, bảng, công thức đã đánh dấu. PDF xuất ra có thể chọn chữ. Bản HTML xem offline hiển thị ảnh từng trang.
+- **Việt hóa có kiểm soát.** Dịch nhãn bảng trong ô gốc khi đủ chỗ, đặt diễn giải tiếng Việt cạnh chú thích hình và giữ nguyên ô số, ký hiệu toán, hình minh họa. Bộ dàn trang từ chối chèn chữ vào vùng đã có nội dung.
+- **Kiểm tra bản xuất.** Bộ dàn trang kiểm tra kích thước trang, chữ vừa khung, vùng bảo vệ và đích liên kết. Quy trình soát bản xuất yêu cầu kiểm tra mép phải bảng, số liệu theo hàng và vị trí bấm của các liên kết đã dịch. [Quy trình giữ bố cục PDF](skills/translate-paper-en-vi/references/native-layout.md)
 
 ## Cài đặt trên Windows
 
@@ -57,7 +64,21 @@ Chạy từ thư mục gốc trên Windows:
 uv run --no-project --script tests/test_native_layout.py
 ```
 
-Bộ kiểm thử tự tạo PDF mẫu để kiểm tra bố cục, ký hiệu toán, số liệu bảng, liên kết, vùng bảo vệ và lỗi tràn chữ hoặc chèn đè nội dung. Hai bài báo CrashFormer và FEDformer cũng được dùng để kiểm tra bên ngoài repo. Repo không chứa PDF nguồn hoặc bản dịch của chúng.
+Bộ kiểm thử tự tạo PDF mẫu để kiểm tra bố cục, ký hiệu toán, số liệu bảng, liên kết, vùng bảo vệ và lỗi tràn chữ hoặc chèn đè nội dung.
+
+### Kiểm thử thực tế với CrashFormer
+
+Một phiên Codex Desktop mới đã nạp `translate-paper-en-vi`, dịch toàn bộ nội dung chính của CrashFormer từ PDF tiếng Anh và xuất PDF cùng HTML. Phiên kiểm thử tạo bản dịch và kế hoạch dàn trang mới từ bài gốc. Thông tin thư mục và 42 mục tài liệu tham khảo được giữ theo nguồn. [Bài báo CrashFormer](https://arxiv.org/abs/2402.05151v1)
+
+| Hạng mục | Kết quả đối chiếu PDF với bản gốc |
+|---|---|
+| Trang và bố cục | 10 trang Letter, 612 × 792 pt, giữ bố cục hai cột |
+| Hình | 3 vùng hình khớp từng pixel khi render ở 216 DPI |
+| Bảng | Đủ 3 bảng, 186 ô số khớp giá trị và tọa độ gốc |
+| Công thức | 16/16 vùng công thức được đối chiếu ở trang 4 khớp từng pixel ở 216 DPI |
+| Liên kết | Giữ 111 đích liên kết PDF |
+
+Lượt dịch đầy đủ này chạy trên Codex Desktop Windows. Claude Code, Gemini CLI và Antigravity đã được kiểm tra đường dẫn cài skill. Lượt dịch đầy đủ trên các agent đó vẫn cần kiểm thử riêng.
 
 ## Nguồn và giấy phép
 
